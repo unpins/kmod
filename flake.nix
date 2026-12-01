@@ -42,10 +42,21 @@
       # `pkg-config --static libcrypto` links clean on armv7l with no
       # per-consumer stub. openssl (not the project's default mbedtls)
       # because kmod's signature code is openssl-API-specific.
+      #
+      # nixpkgs' module-dir.patch is dropped: it searches the NixOS
+      # kernel-modules dirs before /lib/modules and adds MODULE_DIR. We keep
+      # upstream's lookup (/lib/modules only). Registered divergence.
       build = pkgs:
-        pkgs.pkgsStatic.kmod.overrideAttrs (old: {
+        let
+          lib = pkgs.lib;
+          isModuleDir = p: lib.hasSuffix "module-dir.patch" (toString p);
+        in
+        pkgs.pkgsStatic.kmod.overrideAttrs (old:
+          assert lib.count isModuleDir old.patches == 1; {
+          patches = lib.filter (p: !isModuleDir p) old.patches;
           buildInputs = (old.buildInputs or [ ]) ++ [ pkgs.pkgsStatic.zlib pkgs.pkgsStatic.openssl ];
-          configureFlags = (old.configureFlags or [ ]) ++ [ "--with-zlib" "--with-openssl" ];
+          configureFlags = lib.filter (f: !lib.hasPrefix "--with-modulesdirs=" f) (old.configureFlags or [ ])
+            ++ [ "--with-zlib" "--with-openssl" ];
           # Off, and measured rather than inherited. Four walls, in the order
           # they appear: `make check` first builds test kernel modules against
           # /lib/modules/`uname -r`/build, which the sandbox does not have and
