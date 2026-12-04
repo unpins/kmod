@@ -28,8 +28,9 @@
         programs = [{ name = "kmod"; aliases = [ "insmod" "rmmod" "lsmod" "modprobe" "modinfo" "depmod" ]; }];
       };
       # nixpkgs lists every component (LGPL libkmod, …); the shipped tools
-      # (modprobe/depmod/…) are GPL-2.0-or-later — pin that as the effective license.
-      license = "GPL-2.0-or-later";
+      # (modprobe/depmod/…) are GPL-2.0-or-later, and with OpenSSL 3
+      # (Apache-2.0) linked in the binary is GPL-3.0-or-later.
+      license = "GPL-3.0-or-later";
       linuxOnly = true;
       # nixpkgs' kmod only wires xz+zstd; upstream also supports zlib
       # (load gzip-compressed `.ko.gz` modules — CONFIG_MODULE_COMPRESS_GZIP)
